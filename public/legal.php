@@ -1,0 +1,37 @@
+<?php
+// Mentions légales, politique de confidentialité et déclaration d'accessibilité.
+// ⚠ Remplacer les [CROCHETS] par tes vraies infos.
+
+require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/gabarit.php';
+
+debutPage('Informations légales');
+?>
+        <section class="bloc" id="mentions">
+            <h2 class="titre-parking">Mentions légales</h2>
+            <p><strong>Éditeur :</strong> [Ton prénom NOM], développeur freelance, pour le compte de [client : Office de tourisme d'Angers / association des commerçants].<br>
+               <strong>Contact :</strong> [adresse e-mail de contact]</p>
+            <p><strong>Hébergement :</strong> serveur du client, situé en France.</p>
+            <p><strong>Données :</strong> disponibilités et caractéristiques des parkings issues de l'open data d'Angers Loire Métropole (licence ODbL). Adresses : Géoplateforme de l'IGN. Fond de carte : © contributeurs OpenStreetMap.</p>
+        </section>
+
+        <section class="bloc" id="confidentialite">
+            <h2 class="titre-parking">Politique de confidentialité</h2>
+            <p>ParkAngers s'utilise <strong>sans compte</strong>. Le compte est facultatif et sert seulement à garder des parkings favoris.</p>
+            <ul>
+                <li><strong>Avec un compte :</strong> nous conservons votre e-mail, votre mot de passe sous forme chiffrée (illisible, même pour nous) et vos favoris. Ils sont conservés jusqu'à la suppression de votre compte, ou 2 ans après votre dernière connexion.</li>
+                <li><strong>Sécurité :</strong> les tentatives de connexion (adresse IP, date) sont conservées 6 mois pour bloquer les attaques.</li>
+                <li><strong>Recherche et position :</strong> l'adresse que vous tapez et votre position GPS servent uniquement à trouver les parkings proches. Elles ne sont <strong>jamais enregistrées</strong>. L'adresse tapée est transmise à l'IGN par notre serveur (votre adresse IP ne lui est pas communiquée).</li>
+                <li><strong>Itinéraire :</strong> le bouton « Y aller » ouvre Waze, Google Maps ou Plans. Ces services ont leur propre politique de confidentialité.</li>
+                <li><strong>Cookies :</strong> un seul cookie, strictement nécessaire à la connexion. Aucun cookie publicitaire ni de mesure d'audience.</li>
+            </ul>
+            <p><strong>Vos droits :</strong> dans « Mon compte », vous pouvez télécharger vos données ou supprimer votre compte à tout moment. Pour toute autre demande : [e-mail de contact]. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+        </section>
+
+        <section class="bloc" id="accessibilite">
+            <h2 class="titre-parking">Déclaration d'accessibilité</h2>
+            <p>ParkAngers a été conçu en suivant le <strong>RGAA 4</strong> : contrastes vérifiés (4,5:1 minimum), navigation complète au clavier, textes alternatifs, information jamais transmise par la couleur seule, zones tactiles d'au moins 44 px, compatibilité avec les lecteurs d'écran.</p>
+            <p><strong>État de conformité :</strong> partiellement conforme. Aucun audit externe n'a encore été réalisé.</p>
+            <p>Si vous rencontrez une difficulté, écrivez-nous : [e-mail de contact].</p>
+        </section>
+<?php finPage();

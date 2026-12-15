@@ -1,0 +1,132 @@
+<?php
+// Génère db/02-parkings.sql, chargé automatiquement par MySQL à l'installation.
+// Lancé pendant le développement :   php scripts/generer-parkings-sql.php
+//
+// Sources (à citer dans le dossier) :
+//  1. db/angers-stationnement.csv : jeu officiel "Angers Stationnement" (data.angers.fr, ODbL)
+//     -> les 18 parkings Alter : nom, adresse, coordonnées, capacité, PMR, tarif 1h
+//  2. Horaires : relevés sur parking-angers.fr (site de l'exploitant) le 15/12/2026
+//  3. db/osm-export.geojson : OpenStreetMap (ODbL) -> parking Château + parkings sans capteur
+
+// --- Nom officiel (CSV) => nom dans le JSON temps réel. Vérifié à la main (adresses + URLs). ---
+const TEMPS_REEL = [
+    'Parking du Ralliement'               => 'Ralliement',
+    'Parking Larrey'                      => 'Larrey',
+    'Parking Saint-Serge Patinoire'       => 'Saint Serge Patinoire',
+    'Parking Le Quai'                     => 'Quai',
+    'Parking St Laud II'                  => 'Saint Laud 2',
+    'Parking du Mail'                     => 'Mail',
+    'Parking Leclerc'                     => 'Leclerc',
+    "Parking Fleur d'Eau Les Halles"      => 'Republique',       // adresse : place de la République
+    'Parking Confluences'                 => 'Confluences',
+    'Parking Saint-Serge Mitterrand Maine'=> 'Mitterrand Maine',
+    'Parking Haras Public'                => 'Haras Public',
+    'Parking Molière'                     => 'Moliere',
+    'Parking Maternité'                   => 'Maternite',
+    'Parking Saint-Serge Cinéma'          => 'Berges De Maine',  // URL : parking-des-berges-du-maine
+    'Parking Saint-Serge Mitterrand'      => 'Mitterrand Rennes',// rue de Rennes
+    'Parking Bressigny'                   => 'Bressigny',
+    'Parking St Laud'                     => 'Saint Laud',
+    'Parking Marengo'                     => 'Marengo',
+];
+
+// --- Horaires (parking-angers.fr) : [24h, ouverture, fermeture, fermé dimanche, dim ouverture, dim fermeture, info] ---
+// Les "enclos" (parkings à barrière en surface) sont accessibles 24h/24, seul le paiement a des horaires.
+const HORAIRES = [
+    'Parking du Ralliement'          => [0, '06:00', '00:30', 0, '08:00', '00:30', 'Dimanche et fériés : 8h → 0h30.'],
+    'Parking Saint-Serge Patinoire'  => [0, '07:00', '01:00', 0, '09:00', '00:00', 'Dimanche et fériés : 9h → minuit.'],
+    "Parking Fleur d'Eau Les Halles" => [0, '06:00', '00:30', 0, '08:00', '00:30', 'Dimanche et fériés : 8h → 0h30.'],
+    'Parking Molière'                => [0, '06:00', '00:00', 1, null, null, 'Fermé le dimanche et les jours fériés.'],
+    'Parking Leclerc'                => [1, null, null, 0, null, null, 'Stationnement interdit le samedi jusqu\'à 17h (marché). Payant lun-sam 9h-12h et 13h-19h.'],
+    'Parking St Laud II'             => [0, '04:50', '00:15', 0, null, null, null],
+    'Parking St Laud'                => [0, '04:50', '00:15', 0, null, null, null],
+    'Parking Saint-Serge Mitterrand' => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h.'],
+    'Parking Saint-Serge Mitterrand Maine' => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h.'],
+    'Parking Le Quai'                => [0, '06:45', '00:00', 0, null, null, null],
+    'Parking Haras Public'           => [1, null, null, 0, null, null, null],
+    'Parking Marengo'                => [1, null, null, 0, null, null, 'Payant 7h-19h.'],
+    'Parking du Mail'                => [0, '06:00', '00:30', 0, '08:00', '20:00', 'Dimanche et fériés : 8h → 20h.'],
+    'Parking Saint-Serge Cinéma'     => [0, '06:00', '01:00', 0, '09:00', '01:00', 'Dimanche et fériés : 9h → 1h.'],
+    'Parking Larrey'                 => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
+    'Parking Confluences'            => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
+    'Parking Maternité'              => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
+    // Deux sources officielles se contredisent : on prend la plus prudente (fermeture 15h le dimanche)
+    'Parking Bressigny'              => [0, '06:00', '00:30', 0, '06:00', '15:00', 'Le dimanche, ferme à 15h.'],
+];
+
+// --- Parkings OSM déjà présents dans le CSV officiel (on ne les ajoute pas en double) ---
+const DOUBLONS_OSM = [
+    'Parking du Ralliement', 'Parking Leclerc', 'Parking Mitterrand Maine', 'Parking Molière', 'Parking Saint-Laud 1',
+    'Parking Saint-Laud 2', 'Parking Haras', 'Parking Marengo', 'Parking du Mail souterrain', 'Parking du Quai',
+    'Parking Saint-Serge Patinoire', 'Parking Berges de Maine', "Parking Fleur d'Eau Les Halles", 'Parking Bressigny',
+    'Crédit Agricole', // privé
+];
+
+function sql($v): string
+{
+    if ($v === null || $v === '') return 'NULL';
+    if (is_int($v) || is_float($v)) return (string) $v;
+    return "'" . str_replace(["\\", "'"], ["\\\\", "''"], $v) . "'";
+}
+
+function ligne(array $p): string
+{
+    return '(' . implode(', ', array_map('sql', $p)) . ')';
+}
+
+$lignes = [];
+
+// 1. Parkings officiels (CSV séparé par des ;)
+$csv = fopen(__DIR__ . '/../db/angers-stationnement.csv', 'r');
+$entetes = fgetcsv($csv, 0, ';', '"', '');
+while (($valeurs = fgetcsv($csv, 0, ';', '"', '')) !== false) {
+    if (count($valeurs) !== count($entetes)) continue;    // ligne vide
+    $r = array_combine($entetes, $valeurs);
+    $nom = $r['nom'];
+    [$h24, $ouv, $ferm, $fermeDim, $dOuv, $dFerm, $info] = HORAIRES[$nom] ?? [0, null, null, 0, null, null, null];
+    $tarif = (float) $r['tarif_1h'] > 0 ? '1h : ' . number_format((float) $r['tarif_1h'], 2, ',', '') . ' €.' : null;
+
+    $lignes[] = ligne([
+        TEMPS_REEL[$nom] ?? null, $nom, mb_convert_case($r['adresse'], MB_CASE_TITLE),
+        round((float) $r['Ylat'], 6), round((float) $r['Xlong'], 6),
+        $r['nb_places'] !== '' ? (int) $r['nb_places'] : null,
+        $r['nb_pmr'] !== '' ? (int) $r['nb_pmr'] : null,
+        $h24, $ouv, $ferm, $fermeDim, $dOuv, $dFerm,
+        $r['gratuit'] === 'VRAI' ? 1 : 0,
+        trim(($info ?? '') . ' ' . ($tarif ?? '')) ?: null,
+    ]);
+}
+
+// 2. OpenStreetMap : Château (absent du CSV) + parkings publics sans capteur
+$osm = json_decode(file_get_contents(__DIR__ . '/../db/osm-export.geojson'), true);
+$vus = [];
+foreach ($osm['features'] as $f) {
+    $p = $f['properties'];
+    $nom = $p['name'] ?? null;
+    if (!$nom || in_array($nom, DOUBLONS_OSM, true) || isset($vus[$nom])) continue;
+    $vus[$nom] = true;
+    [$lon, $lat] = $f['geometry']['coordinates'];
+    $h24 = in_array($p['opening_hours'] ?? '', ['24/7'], true) ? 1 : 0;
+
+    if ($nom === 'Parking Château') {   // horaires relevés sur parking-angers.fr
+        $lignes[] = ligne(['Chateau', $nom, 'Rue de Quatrebarbes', round($lat, 6), round($lon, 6), 300, 6,
+                           0, '06:00', '23:00', 0, null, null, 0, null]);
+        continue;
+    }
+    $lignes[] = ligne([
+        null, $nom, null, round($lat, 6), round($lon, 6),
+        isset($p['capacity']) && ctype_digit($p['capacity']) ? (int) $p['capacity'] : null,
+        isset($p['capacity:disabled']) && ctype_digit($p['capacity:disabled']) ? (int) $p['capacity:disabled'] : null,
+        $h24, null, null, 0, null, null, ($p['fee'] ?? '') === 'no' ? 1 : 0, null,
+    ]);
+}
+
+$sortie = "-- Généré par scripts/generer-parkings-sql.php. Ne pas modifier à la main.\n"
+        . "-- Sources : data.angers.fr (ODbL), parking-angers.fr, OpenStreetMap (ODbL).\n"
+        . "SET NAMES utf8mb4;\n"
+        . "INSERT INTO parkings (opendata_id, nom, adresse, latitude, longitude, capacite, places_pmr, ouvert_24h, "
+        . "heure_ouverture, heure_fermeture, ferme_dimanche, dim_ouverture, dim_fermeture, gratuit, infos) VALUES\n"
+        . implode(",\n", $lignes) . ";\n";
+
+file_put_contents(__DIR__ . '/../db/02-parkings.sql', $sortie);
+echo count($lignes) . " parkings écrits dans db/02-parkings.sql\n";
