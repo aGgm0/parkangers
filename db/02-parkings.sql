@@ -1,6 +1,8 @@
 -- Généré par scripts/generer-parkings-sql.php. Ne pas modifier à la main.
 -- Sources : data.angers.fr (ODbL), parking-angers.fr, OpenStreetMap (ODbL).
 SET NAMES utf8mb4;
+-- On vide la table avant de la remplir : le fichier peut être rechargé sans créer de doublons
+DELETE FROM parkings;
 INSERT INTO parkings (opendata_id, nom, adresse, latitude, longitude, capacite, places_pmr, ouvert_24h, heure_ouverture, heure_fermeture, ferme_dimanche, dim_ouverture, dim_fermeture, gratuit, infos) VALUES
 ('Ralliement', 'Parking du Ralliement', '5 Place Du Ralliement', 47.471224, -0.551806, 432, 9, 0, '06:00', '00:30', 0, '08:00', '00:30', 0, 'Dimanche et fériés : 8h → 0h30.'),
 ('Larrey', 'Parking Larrey', '26 Allée François Mitterrand', 47.480637, -0.554951, 28, 2, 1, NULL, NULL, 0, NULL, NULL, 0, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'),
@@ -41,4 +43,24 @@ INSERT INTO parkings (opendata_id, nom, adresse, latitude, longitude, capacite, 
 (NULL, 'Parking-Relais Tramway Hauts-de-Saint-Aubin', NULL, 47.492811, -0.565882, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 1, NULL),
 (NULL, 'Parking de l''Atlantique', NULL, 47.464714, -0.579469, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, NULL),
 (NULL, 'Parking relais tramway Montaigne', NULL, 47.469132, -0.531068, 90, NULL, 0, NULL, NULL, 0, NULL, NULL, 1, NULL),
-('Chateau', 'Parking Château', 'Rue de Quatrebarbes', 47.468402, -0.560633, 300, 6, 0, '06:00', '23:00', 0, NULL, NULL, 0, NULL);
+('Chateau', 'Parking Château', 'Rue de Quatrebarbes', 47.468402, -0.560633, 300, 6, 0, '06:00', '23:00', 0, NULL, NULL, 0, NULL),
+(NULL, 'Parking silo (sans nom)', NULL, 47.488309, -0.54223, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.47674, -0.546892, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking silo (sans nom)', NULL, 47.466693, -0.520363, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.473718, -0.560021, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.464943, -0.556109, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.478641, -0.551947, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.46952, -0.538605, 100, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.467657, -0.55935, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.468734, -0.562603, 35, 2, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking silo (sans nom)', NULL, 47.48421, -0.554376, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.472402, -0.545794, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.466742, -0.55706, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.468463, -0.559205, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.461198, -0.550318, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.467302, -0.546427, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.472934, -0.576196, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.474215, -0.546859, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking payant (sans nom)', NULL, 47.47329, -0.544557, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking silo (sans nom)', NULL, 47.441857, -0.542308, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.'),
+(NULL, 'Parking souterrain (sans nom)', NULL, 47.479272, -0.533136, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.');

@@ -22,7 +22,9 @@ Pour tout remettre à zéro (base comprise) : `docker compose down -v`
 | `src/geo.php` | Distance Haversine | Pourquoi pas Pythagore (la Terre est ronde) |
 | `src/opendata.php` | Places en temps réel + cache 5 min | Éco (1 appel / 5 min au lieu d'1 par visiteur) + résilience si l'API tombe |
 | `public/api/parkings.php` | API interne JSON | Validation des entrées, tri par distance, `null` = pas de capteur (jamais de faux chiffre) |
-| `public/api/adresse.php` | Autocomplétion d'adresse (IGN Géoplateforme) via notre serveur | L'IP du visiteur n'est pas envoyée à l'IGN (RGPD) ; filtre zone Angers |
+| `public/manifest.webmanifest` + `metaApp()` (src/config.php) | Rend le site installable sur l'écran d'accueil (PWA) | Nom, icône, couleurs, `display: standalone` = plein écran sans barre du navigateur. Pas de service worker (pas de mode hors-ligne) : piste d'amélioration |
+| `public/assets/js/fond-accueil.js` | Fond de l'accueil : vraie carte (Plan IGN) décolorée en CSS, centrée sur vous | Demande la position à l'arrivée (choix d'Alexandre) ; si refus, centre-ville. Position jamais envoyée au serveur. Coût éco : ~12 tuiles au chargement (mises en cache 7 j par le navigateur) |
+| `public/api/adresse.php` | Autocomplétion : lieux (Photon/OSM) + adresses (IGN) via notre serveur | L'IP du visiteur n'est pas envoyée aux tiers (RGPD) ; filtre zone Angers ; pourquoi pas Google Places (payant, RGPD) |
 | `public/index.php` + `assets/js/accueil.js` | Accueil : recherche + « Autour de moi » | *Debounce* 300 ms (éco) ; combobox ARIA ; `textContent` = anti-XSS |
 | `public/resultats.php` + `assets/js/resultats.js` | Liste des parkings, filtres, choix du GPS | Pastilles couleur + symbole + mot ; `<dialog>` natif accessible ; liens Waze/Maps/Plans sans API |
 | `public/carte.php` + `assets/js/carte.js` | Carte : appui long / clic droit = destination, pastilles des parkings | Leaflet auto-hébergé (pas de CDN) ; bouton « Chercher au centre » pour qui ne peut pas faire d'appui long ; la liste reste le mode accessible |
@@ -38,7 +40,7 @@ Pour tout remettre à zéro (base comprise) : `docker compose down -v`
 | `public/admin/*.php` | Tableau de bord, parkings, fermetures | `exigerAdmin()` en 1re ligne ; validation de chaque champ |
 | `public/legal.php` | Mentions, confidentialité, accessibilité | Remplir les [CROCHETS] |
 | `scripts/creer-admin.php` | Donne le rôle admin (ligne de commande) | Aucun moyen de devenir admin depuis le site |
-| `scripts/generer-parkings-sql.php` → `db/02-parkings.sql` | Import : 18 parkings officiels (`db/angers-stationnement.csv`, data.angers.fr) + Château et 21 parkings sans capteur (OSM) + horaires de parking-angers.fr | 19/19 parkings temps réel reliés ; correspondance des noms vérifiée à la main |
+| `scripts/generer-parkings-sql.php` → `db/02-parkings.sql` | Import : 18 parkings officiels (`db/angers-stationnement.csv`, data.angers.fr) + Château et 21 parkings nommés (OSM) + 20 parkings OSM sans nom (silos, souterrains, payants en surface) nommés via le géocodage inverse IGN + horaires de parking-angers.fr | 19/19 parkings temps réel reliés ; doublons écartés à moins de 80 m ; à lancer dans Docker : `docker compose run --rm -v "$PWD":/app -w /app php php scripts/generer-parkings-sql.php` |
 | `scripts/purge-rgpd.php` | Applique les durées de conservation | À lancer chaque nuit (cron) |
 
 ## Commandes utiles
@@ -61,5 +63,5 @@ docker compose exec php php scripts/purge-rgpd.php
 - [x] Admin : parkings, fermetures exceptionnelles
 - [x] Pages légales
 - [ ] Modifier e-mail / mot de passe (coupé faute de temps : à citer en amélioration)
-- [ ] PWA : `manifest.json` + service worker
+- [x] PWA : manifeste + icônes (fait) ; [ ] service worker pour le hors-ligne (bonus)
 - [ ] HTTPS + `session.cookie_secure` (étape déploiement). ⚠ Sans HTTPS, « Autour de moi » ne marche que sur localhost : les navigateurs bloquent la géolocalisation en HTTP.

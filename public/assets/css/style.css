@@ -72,7 +72,8 @@ a:hover { color: var(--bleu); }
 .page-accueil {
   display: flex; flex-direction: column;
   max-width: 480px; margin: 0 auto;
-  background: var(--fond) url("../img/fond-plan.svg") center / cover no-repeat;
+  min-height: 100vh; min-height: 100dvh; position: relative;
+  background: var(--fond);
 }
 .entete { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--bleu); font-family: Roundex, "Cal Sans", sans-serif; font-size: 26px; }
@@ -101,20 +102,22 @@ a:hover { color: var(--bleu); }
 /* --- Résultats --- */
 .entete-resultats { background: var(--blanc); padding: var(--u) 18px; border-bottom: 1px solid var(--bordure); }
 .entete-resultats .ligne { display: flex; align-items: center; gap: var(--u); max-width: 480px; margin: 0 auto; }
-.filtres { display: flex; flex-wrap: wrap; gap: var(--u); padding: 12px 18px; max-width: 480px; margin: 0 auto; }
+.filtres { display: flex; gap: var(--u); padding: 12px 18px; max-width: 480px; margin: 0 auto; overflow-x: auto; scrollbar-width: none; }
+.filtres::-webkit-scrollbar { display: none; }
 .puce {
-  height: 48px; padding: 0 12px; border-radius: 24px;
+  flex-shrink: 0; height: 42px; padding: 0 18px; border-radius: 24px; white-space: nowrap;
   border: 1px solid var(--bordure-champ); background: var(--blanc); color: var(--bleu);
   font: 600 14px "Cal Sans", system-ui, sans-serif; cursor: pointer;
 }
 .puce[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: var(--blanc); }
 .puce[aria-pressed="true"]::before { content: "✓ "; }  /* l'état ne dépend pas que de la couleur */
-#statut.marge, .liste-parkings { max-width: 444px; margin-left: auto; margin-right: auto; }
+#statut.marge { max-width: 480px; margin: 0 auto var(--u); padding: 0 18px; }
+.liste-parkings { max-width: 480px; margin-left: auto; margin-right: auto; }
 .liste-parkings { list-style: none; padding: 0 18px 30px; display: flex; flex-direction: column; gap: 12px; }
-.carte { background: var(--blanc); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 24px; display: flex; flex-direction: column; gap: var(--u); }
+.carte { background: var(--blanc); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; }
 .carte-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--u); }
 .bouton-yaller {
-  height: 48px; padding: 0 18px; border: 0; border-radius: 12px;
+  flex-shrink: 0; height: 42px; padding: 0 18px; border: 0; border-radius: 12px;
   background: var(--bleu); color: var(--blanc); font: 600 16px "Cal Sans", system-ui, sans-serif; cursor: pointer;
 }
 
@@ -133,7 +136,7 @@ a:hover { color: var(--bleu); }
 /* Choix du GPS : panneau qui monte du bas */
 .feuille {
   width: 100%; max-width: 480px; margin: auto auto 0; border: 0;
-  border-radius: 18px 18px 0 0; padding: 24px 18px 30px;
+  border-radius: 18px 18px 0 0; padding: 12px 18px 30px;
   display: none; flex-direction: column; gap: 12px;
 }
 .feuille[open] { display: flex; }
@@ -223,3 +226,119 @@ a.bouton-principal { text-decoration: none; }
 .marqueur::before { content: none !important; }
 .bulle { display: flex; flex-direction: column; gap: var(--u); font: 14px "Cal Sans", system-ui, sans-serif; color: var(--bleu); }
 .bulle strong { font-size: 16px; }
+
+/* --- Fiche détaillée et groupes --- */
+.fiche { display: flex; flex-direction: column; gap: 12px; }
+.fiche .texte-secondaire { margin: 0; }
+.fiche-infos { display: grid; grid-template-columns: auto 1fr; gap: var(--u) 18px; margin: 0; font-size: 14px; line-height: 20px; }
+.fiche-infos dt { font-weight: 600; color: var(--texte-2); }
+.fiche-infos dd { margin: 0; }
+.feuille { max-height: 90vh; overflow-y: auto; }
+.nom-parking { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--bordure); text-underline-offset: 4px; cursor: pointer; }
+.titre-groupe h2 { margin: 12px 0 0; font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-2); }
+.titre-groupe { list-style: none; }
+.marqueur.pastille-inconnu { opacity: .85; font-size: 12px; min-width: 28px; }
+
+
+/* ============================================================
+   Finitions "appli mobile" (15/12)
+   ============================================================ */
+
+/* Toucher : pas de rectangle gris d'iOS, pas de délai de double-tap, petit retour visuel */
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:active, a.bouton-principal:active, a.bouton-secondaire:active, .carte-principale:active { transform: scale(.98); }
+
+/* En-tête + filtres collés en haut quand on fait défiler la liste */
+.entete-resultats { position: sticky; top: 0; z-index: 10; }
+
+/* Ligne de parking compacte : [bloc places] [nom + infos] [Y aller] */
+.carte-principale {
+  flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+  padding: 0; border: 0; background: none; text-align: left; color: inherit; font: inherit; cursor: pointer;
+}
+.bloc-places {
+  flex-shrink: 0; width: 66px; height: 60px; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.bloc-places strong { font-size: 22px; line-height: 24px; }
+.bloc-places span { font-size: 12px; line-height: 14px; font-weight: 600; text-align: center; }
+.bloc-places::before { content: none !important; }
+.carte-textes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.carte-nom { font-size: 17px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Panneaux du bas : poignée, entrée en glissant, coins arrondis */
+.poignee { width: 42px; height: 6px; margin: 0 auto 6px; border-radius: 3px; background: var(--bordure); flex-shrink: 0; }
+.feuille[open] { animation: monter .25s ease-out; }
+@keyframes monter { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.fiche-entete { display: flex; align-items: flex-start; gap: var(--u); }
+.fiche-entete .titre-section { flex-grow: 1; padding-top: 12px; }
+.fiche-entete .etoile { margin: 0; }
+.bouton-fermer {
+  flex-shrink: 0; width: 42px; height: 42px; margin-top: 3px; border: 0; border-radius: 21px;
+  background: #F3F4F6; color: var(--bleu); font-size: 26px; line-height: 1; cursor: pointer;
+}
+
+/* Page carte : le message flotte au-dessus de la carte au lieu de prendre une bande */
+.zone-carte { position: relative; flex-grow: 1; display: flex; }
+.zone-carte .carte-leaflet { flex-grow: 1; }
+.aide-carte {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1000; max-width: 456px; margin: 0 auto;
+  padding: var(--u) 12px; border-radius: 12px; background: var(--blanc); box-shadow: 0 2px 12px rgba(10, 18, 42, .18);
+  text-align: center;
+}
+.epingle-destination {
+  display: block; width: 30px; height: 42px;
+  background: url("../img/epingle.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(10, 18, 42, .35));
+}
+
+/* Accueil : recherches récentes */
+.recents { display: flex; flex-direction: column; gap: var(--u); }
+.recents-titre { display: flex; align-items: center; justify-content: space-between; }
+.recents-titre h2 { margin: 0; font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-2); }
+.recents-titre button { min-height: 42px; padding: 0 var(--u); border: 0; background: none; font: 14px "Cal Sans", system-ui, sans-serif; color: var(--sauge-fonce); text-decoration: underline; cursor: pointer; }
+.recents ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--u); }
+.recents ul button {
+  min-height: 42px; padding: 0 18px; border: 1px solid var(--bordure); border-radius: 24px; background: var(--blanc);
+  font: 600 14px "Cal Sans", system-ui, sans-serif; color: var(--bleu); cursor: pointer;
+}
+
+/* Le bouton flottant de la carte ne passe pas sous la barre d'accueil de l'iPhone */
+.bouton-flottant { bottom: max(24px, env(safe-area-inset-bottom)); }
+.recents[hidden] { display: none; }
+
+/* Bouton "Y aller" de la liste : rond avec une flèche de navigation (libère de la place pour le nom) */
+.carte .bouton-yaller { width: 48px; height: 48px; padding: 0; border-radius: 24px; display: flex; align-items: center; justify-content: center; }
+
+/* Panneau ouvert : la page derrière ne défile plus (sinon "ça bouge derrière" quand on glisse) */
+html:has(dialog[open]) { overflow: hidden; }
+.feuille { overscroll-behavior: contain; touch-action: pan-y; }
+.feuille.revient { transition: transform .2s ease-out; }
+
+/* --- Accueil : carte réelle en fond, très épurée aux couleurs de ParkAngers --- */
+.fond-carte { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--fond); }
+/* Décoloration : gris, légère teinte sauge, contraste baissé -> la carte devient un simple décor */
+.fond-carte .leaflet-tile-pane { filter: grayscale(1) sepia(.35) hue-rotate(45deg) saturate(.7) contrast(.8) brightness(1.1); opacity: .7; }
+/* Voile Bright Snow en haut et en bas (logo et boutons bien lisibles) */
+.fond-voile {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(251, 250, 248, .85) 0, rgba(251, 250, 248, 0) 120px, rgba(251, 250, 248, 0) 65%, rgba(251, 250, 248, .95) 100%);
+}
+.page-accueil > header, .page-accueil > main, .page-accueil > footer { position: relative; z-index: 1; }
+.credit-carte { margin: 0; font-size: 12px; line-height: 18px; text-align: center; color: var(--texte-2); }
+.accueil-bas { padding-bottom: 18px; }
+
+/* Votre position : point bleu ParkAngers avec un halo qui "respire" */
+.point-vous {
+  display: block; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bleu); border: 3px solid var(--blanc); box-shadow: 0 0 0 0 rgba(10, 18, 42, .35);
+  animation: respire 2.4s ease-out infinite;
+}
+@keyframes respire { 0% { box-shadow: 0 0 0 0 rgba(10, 18, 42, .35); } 100% { box-shadow: 0 0 0 18px rgba(10, 18, 42, 0); } }
+
+/* Mini-carte en haut de la fiche (destination + parking) */
+.mini-carte { flex-shrink: 0; height: 210px; border-radius: 12px; overflow: hidden; border: 1px solid var(--bordure); background: #E5E7EB; }
+
+/* Appui long sur la carte : pas de sélection de texte ni de menu "Copier" d'iOS */
+.page-carte, .page-carte *, .carte-leaflet img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

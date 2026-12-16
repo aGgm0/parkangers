@@ -1,4 +1,4 @@
-// Page d'accueil : autocomplétion d'adresse + bouton "Autour de moi".
+// Page d'accueil : autocomplétion (lieux + adresses) + bouton "Autour de moi".
 // Dans les deux cas, on finit par aller sur resultats.php avec lat, lon et le nom du lieu.
 
 const champ = document.getElementById('dest');
@@ -6,6 +6,7 @@ const listeSuggestions = document.getElementById('suggestions');
 const statut = document.getElementById('statut');
 
 function allerAuxResultats(lat, lon, lieu) {
+  if (lieu !== 'votre position') ajouterRecent({ lat, lon, lieu });
   const params = new URLSearchParams({ lat, lon, lieu });
   window.location.href = `/resultats.php?${params}`;
 }
@@ -31,14 +32,14 @@ async function chercherAdresses() {
     if (!reponse.ok) throw new Error(suggestions.erreur);
     afficherSuggestions(suggestions);
   } catch (e) {
-    statut.textContent = "La recherche d'adresse ne répond pas. Essayez « Autour de moi ».";
+    statut.textContent = "La recherche ne répond pas. Essayez « Autour de moi ».";
   }
 }
 
 function afficherSuggestions(suggestions) {
   if (suggestions.length === 0) {
     fermerSuggestions();
-    statut.textContent = 'Aucune adresse trouvée à Angers.';
+    statut.textContent = 'Aucun lieu ni adresse trouvé à Angers.';
     return;
   }
   statut.textContent = `${suggestions.length} suggestion(s).`;
@@ -79,3 +80,46 @@ document.getElementById('autour').addEventListener('click', () => {
     { timeout: 10000 }
   );
 });
+
+
+// --- Recherches récentes (comme dans les apps de GPS) ---
+// Stockées dans le localStorage : elles restent sur le téléphone, le serveur ne les voit jamais (RGPD).
+// Ce n'est pas un cookie : rien n'est envoyé avec les requêtes.
+const CLE_RECENTS = 'parkangers-recents';
+
+function lireRecents() {
+  try {
+    return JSON.parse(localStorage.getItem(CLE_RECENTS)) || [];
+  } catch (e) {
+    return [];   // donnée abîmée ou localStorage bloqué : on fait comme s'il n'y avait rien
+  }
+}
+
+function ajouterRecent(r) {
+  // On retire le doublon éventuel, on met le nouveau en premier, on en garde 4 max
+  const recents = [r, ...lireRecents().filter((x) => x.lieu !== r.lieu)].slice(0, 4);
+  try { localStorage.setItem(CLE_RECENTS, JSON.stringify(recents)); } catch (e) { /* navigation privée */ }
+}
+
+function afficherRecents() {
+  const recents = lireRecents();
+  const section = document.getElementById('recents');
+  section.hidden = recents.length === 0;
+  document.getElementById('liste-recents').replaceChildren(...recents.map((r) => {
+    const li = document.createElement('li');
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.textContent = r.lieu;               // textContent : anti-XSS
+    bouton.addEventListener('click', () => allerAuxResultats(r.lat, r.lon, r.lieu));
+    li.append(bouton);
+    return li;
+  }));
+}
+
+document.getElementById('effacer-recents').addEventListener('click', () => {
+  localStorage.removeItem(CLE_RECENTS);
+  afficherRecents();
+  champ.focus();
+});
+
+afficherRecents();

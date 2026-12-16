@@ -4,12 +4,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php metaApp(); ?>
     <title>Carte des parkings : ParkAngers</title>
     <!-- Leaflet est hébergé chez nous (pas de CDN) : aucune requête vers un tiers, CSP stricte possible -->
-    <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="<?= asset('/assets/vendor/leaflet/leaflet.css') ?>">
+    <link rel="stylesheet" href="<?= asset('/assets/css/style.css') ?>">
+    <!-- Jeton CSRF lu par le JS pour les favoris (étoile dans la fiche) -->
+    <meta name="csrf" content="<?= e(jetonCsrf()) ?>">
 </head>
-<body class="page-carte">
+<body class="page-carte" data-connecte="<?= utilisateur() ? '1' : '0' ?>">
     <header class="entete-resultats">
         <div class="ligne">
             <a href="/" class="bouton-icone" aria-label="Retour à la recherche">
@@ -26,16 +29,24 @@
         </nav>
     </header>
 
-    <p id="statut" class="aide-carte" role="status" aria-live="polite">
-        Appuyez longuement sur la carte (clic droit sur ordinateur) là où vous voulez aller.
-    </p>
-
     <!-- La carte n'est pas utilisable au lecteur d'écran : la liste reste le mode principal -->
-    <div id="carte" class="carte-leaflet" role="region" aria-label="Carte interactive des parkings. Utilisez plutôt la liste ou la recherche d'adresse si vous naviguez au clavier."></div>
+    <div class="zone-carte">
+        <p id="statut" class="aide-carte" role="status" aria-live="polite">
+            Appui long sur la carte là où vous allez (clic droit sur ordinateur).
+        </p>
+        <div id="carte" class="carte-leaflet" role="region" aria-label="Carte interactive des parkings. Utilisez plutôt la liste ou la recherche d'adresse si vous naviguez au clavier."></div>
+    </div>
 
     <button type="button" id="ici" class="bouton-principal bouton-flottant">Chercher au centre de la carte</button>
 
+    <!-- Fiche détaillée d'un parking -->
+    <dialog id="fiche" class="feuille" aria-labelledby="fiche-nom">
+        <div class="poignee" aria-hidden="true"></div>
+        <div id="fiche-contenu" class="fiche"></div>
+    </dialog>
+
     <dialog id="choix-gps" class="feuille" aria-labelledby="titre-gps">
+        <div class="poignee" aria-hidden="true"></div>
         <h2 id="titre-gps" class="titre-section">Ouvrir l'itinéraire avec</h2>
         <p class="texte-petit">Vous quittez ParkAngers pour une application externe.</p>
         <a id="gps-waze" class="bouton-secondaire" rel="noopener">Waze</a>
@@ -44,8 +55,8 @@
         <form method="dialog"><button class="bouton-lien">Annuler</button></form>
     </dialog>
 
-    <script src="/assets/vendor/leaflet/leaflet.js"></script>
-    <script src="/assets/js/commun.js"></script>
-    <script src="/assets/js/carte.js"></script>
+    <script src="<?= asset('/assets/vendor/leaflet/leaflet.js') ?>"></script>
+    <script src="<?= asset('/assets/js/commun.js') ?>"></script>
+    <script src="<?= asset('/assets/js/carte.js') ?>"></script>
 </body>
 </html>

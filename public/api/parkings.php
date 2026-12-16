@@ -25,6 +25,14 @@ if ($rayon === false) {
     $rayon = 1000;
 }
 
+// Transforme "06:00:00" + "00:30:00" en "6h00 – 0h30" (pour la fiche détaillée)
+function plage(?string $debut, ?string $fin): ?string
+{
+    if (!$debut || !$fin) return null;
+    $h = fn($t) => (int) substr($t, 0, 2) . 'h' . substr($t, 3, 2);
+    return $h($debut) . ' – ' . $h($fin);
+}
+
 // 2. Récupérer les parkings + une éventuelle fermeture exceptionnelle EN COURS
 $sql = 'SELECT p.*, f.motif AS fermeture_motif, f.fin AS fermeture_fin
         FROM parkings p
@@ -84,6 +92,9 @@ foreach ($parkings as $p) {
         'gratuit'         => (bool) $p['gratuit'],
         'infos'           => $p['infos'],
         'favori'          => in_array((int) $p['id'], $mesFavoris, true),
+        'horaires_semaine'=> $p['ouvert_24h'] ? '24h/24' : plage($p['heure_ouverture'], $p['heure_fermeture']),
+        'horaires_dimanche'=> $p['ouvert_24h'] ? '24h/24' : ($p['ferme_dimanche'] ? 'Fermé'
+                              : (plage($p['dim_ouverture'], $p['dim_fermeture']) ?? plage($p['heure_ouverture'], $p['heure_fermeture']))),
         'places_pmr'      => $p['places_pmr'] !== null ? (int) $p['places_pmr'] : null,
         // null = pas de capteur => le front affichera "info non disponible", jamais un faux chiffre
         'places_libres'   => $p['opendata_id'] !== null ? ($dispo['parkings'][$p['opendata_id']] ?? null) : null,

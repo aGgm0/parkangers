@@ -23,7 +23,8 @@ services:
       - ./scripts:/var/www/html/scripts:ro       # scripts admin (créer un admin, purge RGPD)
       - ./storage:/var/www/html/storage           # seul dossier où PHP a le droit d'écrire (cache)
     depends_on:
-      - db
+      db:
+        condition: service_healthy                # attend que MySQL soit VRAIMENT prêt (1er lancement ~30 s)
     restart: unless-stopped
 
   db:
@@ -34,6 +35,13 @@ services:
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro          # tables (1er lancement uniquement)
       - ./db/02-parkings.sql:/docker-entrypoint-initdb.d/02-parkings.sql:ro # parkings OSM
     restart: unless-stopped
+    # Vérifie toutes les 5 s que MySQL répond (en TCP, donc après la création des tables)
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
     # pas de "ports:" => MySQL invisible depuis l'extérieur
 
 volumes:

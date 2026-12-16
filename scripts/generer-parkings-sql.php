@@ -1,12 +1,15 @@
 <?php
 // Génère db/02-parkings.sql, chargé automatiquement par MySQL à l'installation.
-// Lancé pendant le développement :   php scripts/generer-parkings-sql.php
+// Lancé pendant le développement, DANS Docker (il a besoin d'Internet pour nommer les parkings) :
+//   docker compose run --rm -v "$PWD":/app -w /app php php scripts/generer-parkings-sql.php
 //
 // Sources (à citer dans le dossier) :
 //  1. db/angers-stationnement.csv : jeu officiel "Angers Stationnement" (data.angers.fr, ODbL)
 //     -> les 18 parkings Alter : nom, adresse, coordonnées, capacité, PMR, tarif 1h
 //  2. Horaires : relevés sur parking-angers.fr (site de l'exploitant) le 15/12/2026
 //  3. db/osm-export.geojson : OpenStreetMap (ODbL) -> parking Château + parkings sans capteur
+//  4. Parkings OSM SANS nom (silos, souterrains, parkings payants en surface) : nommés d'après
+//     leur rue grâce au géocodage inverse de l'IGN (coordonnées GPS -> adresse)
 
 // --- Nom officiel (CSV) => nom dans le JSON temps réel. Vérifié à la main (adresses + URLs). ---
 const TEMPS_REEL = [
@@ -121,9 +124,68 @@ foreach ($osm['features'] as $f) {
     ]);
 }
 
+// 3. OpenStreetMap : parkings publics SANS nom.
+// On ne garde que ceux qui sont sûrement de vrais parkings publics (pas les places le long des rues) :
+//  - silos (multi-storey) et souterrains (underground) ;
+//  - parkings en surface payants (fee=yes) : un parking payant est un vrai parking géré.
+// On écarte les privés et ceux de moins de 20 places quand la capacité est connue.
+require_once __DIR__ . '/../src/geo.php';
+
+// Coordonnées des parkings déjà ajoutés, pour éviter les doublons (ex : 4 entrées d'un même souterrain)
+$dejaPlaces = [];
+foreach ($lignes as $l) {
+    preg_match('/, (47\.\d+), (-0\.\d+),/', $l, $m);
+    if ($m) $dejaPlaces[] = [(float) $m[1], (float) $m[2]];
+}
+
+// Géocodage inverse IGN : GPS -> rue. Renvoie null si le service ne répond pas.
+function adresseDepuisGps(float $lat, float $lon): ?array
+{
+    $url = 'https://data.geopf.fr/geocodage/reverse?' . http_build_query(['lat' => $lat, 'lon' => $lon, 'index' => 'address', 'limit' => 1]);
+    $brut = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 5]]));
+    $p = $brut ? (json_decode($brut, true)['features'][0]['properties'] ?? null) : null;
+    if (!$p) return null;
+    usleep(200000);   // 5 requêtes par seconde max : on reste poli avec le service public
+    return ['rue' => $p['street'] ?? $p['name'] ?? null, 'adresse' => $p['label'] ?? null];
+}
+
+$ajoutsOsm = 0;
+foreach ($osm['features'] as $f) {
+    $p = $f['properties'];
+    if (($p['amenity'] ?? '') !== 'parking' || !empty($p['name'])) continue;
+    if (!in_array($p['access'] ?? 'yes', ['yes'], true)) continue;                 // privé, clients…
+    $type = $p['parking'] ?? '';
+    $structure = in_array($type, ['multi-storey', 'underground'], true);
+    $payantSurface = $type === 'surface' && ($p['fee'] ?? '') === 'yes';
+    if (!$structure && !$payantSurface) continue;
+    $capacite = isset($p['capacity']) && ctype_digit($p['capacity']) ? (int) $p['capacity'] : null;
+    if ($capacite !== null && $capacite < 20) continue;
+
+    [$lon, $lat] = $f['geometry']['coordinates'];
+    if (!estDansZoneAngers($lat, $lon)) continue;
+    foreach ($dejaPlaces as [$la, $lo]) {
+        if (distanceMetres($lat, $lon, $la, $lo) < 80) continue 2;                  // doublon à moins de 80 m
+    }
+    $dejaPlaces[] = [$lat, $lon];
+
+    $adr = adresseDepuisGps($lat, $lon);
+    $libelleType = $type === 'underground' ? 'souterrain' : ($type === 'multi-storey' ? 'silo' : 'payant');
+    $nom = $adr && $adr['rue'] ? "Parking {$libelleType}, {$adr['rue']}" : "Parking {$libelleType} (sans nom)";
+
+    $lignes[] = ligne([
+        null, $nom, $adr['adresse'] ?? null, round($lat, 6), round($lon, 6), $capacite,
+        isset($p['capacity:disabled']) && ctype_digit($p['capacity:disabled']) ? (int) $p['capacity:disabled'] : null,
+        0, null, null, 0, null, null, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.',
+    ]);
+    $ajoutsOsm++;
+}
+echo "$ajoutsOsm parkings OSM sans nom ajoutés\n";
+
 $sortie = "-- Généré par scripts/generer-parkings-sql.php. Ne pas modifier à la main.\n"
         . "-- Sources : data.angers.fr (ODbL), parking-angers.fr, OpenStreetMap (ODbL).\n"
         . "SET NAMES utf8mb4;\n"
+        . "-- On vide la table avant de la remplir : le fichier peut être rechargé sans créer de doublons\n"
+        . "DELETE FROM parkings;\n"
         . "INSERT INTO parkings (opendata_id, nom, adresse, latitude, longitude, capacite, places_pmr, ouvert_24h, "
         . "heure_ouverture, heure_fermeture, ferme_dimanche, dim_ouverture, dim_fermeture, gratuit, infos) VALUES\n"
         . implode(",\n", $lignes) . ";\n";
