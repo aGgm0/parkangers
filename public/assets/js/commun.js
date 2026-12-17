@@ -104,6 +104,9 @@ function ouvrirFiche(p, destination) {
   titre.id = 'fiche-nom';
   titre.className = 'titre-section';
   titre.textContent = p.nom;
+  // À l'ouverture, le focus va sur le titre et pas sur l'étoile (sinon contour vert inutile).
+  // Le lecteur d'écran annonce ainsi le nom du parking ; Tab mène ensuite à l'étoile.
+  titre.tabIndex = -1;   // -1 = focalisable par le code, mais pas une étape de Tab en plus
 
   // En-tête de la fiche : nom, étoile favori, bouton × (comme les apps de cartes)
   const entete = document.createElement('div');
@@ -170,6 +173,7 @@ function ouvrirFiche(p, destination) {
 
   contenu.replaceChildren(...elements);
   document.getElementById('fiche').showModal();
+  titre.focus();
   // La carte se crée APRÈS l'ouverture : Leaflet a besoin de connaître la taille réelle du bloc
   if (zoneCarte) miniCarte(zoneCarte, p, destination);
 }

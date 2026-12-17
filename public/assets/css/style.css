@@ -284,6 +284,7 @@ button:active, a.bouton-principal:active, a.bouton-secondaire:active, .carte-pri
 @keyframes monter { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .fiche-entete { display: flex; align-items: flex-start; gap: var(--u); }
 .fiche-entete .titre-section { flex-grow: 1; padding-top: 12px; }
+.fiche-entete .titre-section:focus { outline: none; }   /* titre focalisé à l'ouverture : pas de contour */
 .fiche-entete .etoile { margin: 0; }
 .bouton-fermer {
   flex-shrink: 0; width: 42px; height: 42px; margin-top: 3px; border: 0; border-radius: 21px;
