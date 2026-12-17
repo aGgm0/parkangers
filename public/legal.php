@@ -9,8 +9,8 @@ debutPage('Informations légales');
 ?>
         <section class="bloc" id="mentions">
             <h2 class="titre-parking">Mentions légales</h2>
-            <p><strong>Éditeur :</strong> [Ton prénom NOM], développeur freelance, pour le compte de [client : Office de tourisme d'Angers / association des commerçants].<br>
-               <strong>Contact :</strong> [adresse e-mail de contact]</p>
+            <p><strong>Éditeur :</strong> Alexandre PELAPRAT FLORE, développeur freelance, pour un projet partiel.<br>
+               <strong>Contact :</strong> alex.pelapratflore@gmail.com</p>
             <p><strong>Hébergement :</strong> serveur du client, situé en France.</p>
             <p><strong>Données :</strong> disponibilités et caractéristiques des parkings issues de l'open data d'Angers Loire Métropole (licence ODbL). Adresses et fond de carte : Géoplateforme de l'IGN (Plan IGN). Recherche de lieux : Photon (Komoot), données © contributeurs OpenStreetMap (ODbL).</p>
         </section>

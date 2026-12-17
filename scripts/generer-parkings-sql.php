@@ -59,6 +59,14 @@ const HORAIRES = [
     'Parking Bressigny'              => [0, '06:00', '00:30', 0, '06:00', '15:00', null],
 ];
 
+// --- Point d'arrivée corrigé : le CSV donne le centre du parking (au milieu de la place), donc
+// Waze ou Maps amenaient à côté. On met l'entrée des voitures, relevée sur OpenStreetMap
+// (rampe d'entrée, way 733307786) et vérifiée avec le géocodage IGN, le 17/12/2026.
+const ENTREES = [
+    'Parking du Mail' => [47.470866, -0.545276],   // rampe avenue du 11 Novembre 1918
+    'Parking Fleur d\'Eau Les Halles' => [47.472118, -0.555402],   // entrée voitures rue Millet (OSM node 5654207941)
+];
+
 // --- Parkings OSM déjà présents dans le CSV officiel (on ne les ajoute pas en double) ---
 const DOUBLONS_OSM = [
     'Parking du Ralliement', 'Parking Leclerc', 'Parking Mitterrand Maine', 'Parking Molière', 'Parking Saint-Laud 1',
@@ -119,7 +127,7 @@ while (($valeurs = fgetcsv($csv, 0, ';', '"', '')) !== false) {
 
     $lignes[] = ligne([
         TEMPS_REEL[$nom] ?? null, $nom, mb_convert_case($r['adresse'], MB_CASE_TITLE),
-        round((float) $r['Ylat'], 6), round((float) $r['Xlong'], 6),
+        ENTREES[$nom][0] ?? round((float) $r['Ylat'], 6), ENTREES[$nom][1] ?? round((float) $r['Xlong'], 6),
         $r['nb_places'] !== '' ? (int) $r['nb_places'] : null,
         $r['nb_pmr'] !== '' ? (int) $r['nb_pmr'] : null,
         $h24, $ouv, $ferm, $fermeDim, $dOuv, $dFerm,
