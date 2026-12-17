@@ -1,6 +1,5 @@
 <?php
 // Mentions légales, politique de confidentialité et déclaration d'accessibilité.
-// ⚠ Remplacer les [CROCHETS] par tes vraies infos.
 
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/gabarit.php';
@@ -26,13 +25,13 @@ debutPage('Informations légales');
                 <li><strong>Recherches récentes :</strong> les 4 dernières destinations sont gardées <strong>uniquement sur votre téléphone</strong> (stockage local du navigateur), jamais envoyées à notre serveur. Le bouton « Effacer » de l'accueil les supprime.</li>
                 <li><strong>Cookies :</strong> un seul cookie, strictement nécessaire à la connexion. Aucun cookie publicitaire ni de mesure d'audience.</li>
             </ul>
-            <p><strong>Vos droits :</strong> dans « Mon compte », vous pouvez télécharger vos données ou supprimer votre compte à tout moment. Pour toute autre demande : [e-mail de contact]. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+            <p><strong>Vos droits :</strong> dans « Mon compte », vous pouvez télécharger vos données ou supprimer votre compte à tout moment. Pour toute autre demande : <a href="mailto:alex.pelapratflore@gmail.com">alex.pelapratflore@gmail.com</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
         </section>
 
         <section class="bloc" id="accessibilite">
             <h2 class="titre-parking">Déclaration d'accessibilité</h2>
             <p>ParkAngers a été conçu en suivant le <strong>RGAA 4</strong> : contrastes vérifiés (4,5:1 minimum), navigation complète au clavier, textes alternatifs, information jamais transmise par la couleur seule, zones tactiles d'au moins 44 px, compatibilité avec les lecteurs d'écran.</p>
             <p><strong>État de conformité :</strong> partiellement conforme. Aucun audit externe n'a encore été réalisé.</p>
-            <p>Si vous rencontrez une difficulté, écrivez-nous : [e-mail de contact].</p>
+            <p>Si vous rencontrez une difficulté, écrivez-nous : <a href="mailto:alex.pelapratflore@gmail.com">alex.pelapratflore@gmail.com</a>.</p>
         </section>
 <?php finPage();
