@@ -233,6 +233,18 @@ a.bouton-principal { text-decoration: none; }
 .fiche-infos { display: grid; grid-template-columns: auto 1fr; gap: var(--u) 18px; margin: 0; font-size: 14px; line-height: 20px; }
 .fiche-infos dt { font-weight: 600; color: var(--texte-2); }
 .fiche-infos dd { margin: 0; }
+
+/* Bloc Tarifs de la fiche : tableau intitulé / prix */
+.tarifs { border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 24px; background: var(--blanc); }
+.tarifs-titre { margin: 0 0 var(--u); font-size: 16px; line-height: 24px; }
+.tarifs-remarque { margin: 0 0 var(--u); font-size: 14px; line-height: 20px; color: var(--texte-2); }
+.tarifs-tableau { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 24px; }
+.tarifs-tableau th, .tarifs-tableau td { padding: var(--u) 0; border-top: 1px solid var(--bordure); text-align: left; font-weight: 400; }
+.tarifs-tableau tr:first-child > * { border-top: 0; }
+.tarifs-tableau td { text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.tarifs-section th { padding-top: 12px; font-weight: 600; color: var(--texte-2); }
+.tarif-gratuit { display: inline-block; padding: 0 12px; border-radius: 12px; background: var(--sauge-clair); color: var(--bleu); font-weight: 600; }
+.tarifs-source { margin: var(--u) 0 0; }
 .feuille { max-height: 90vh; overflow-y: auto; }
 .nom-parking { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--bordure); text-underline-offset: 4px; cursor: pointer; }
 .titre-groupe h2 { margin: 12px 0 0; font-size: 14px; line-height: 20px; text-transform: uppercase; letter-spacing: .04em; color: var(--texte-2); }

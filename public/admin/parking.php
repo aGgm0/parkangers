@@ -12,7 +12,7 @@ $erreur = null;
 
 // Valeurs par défaut (nouveau parking) ou valeurs actuelles (modification)
 $p = ['nom' => '', 'adresse' => '', 'latitude' => '', 'longitude' => '', 'capacite' => '', 'places_pmr' => '',
-      'ouvert_24h' => 0, 'heure_ouverture' => '', 'heure_fermeture' => '', 'ferme_dimanche' => 0, 'dim_ouverture' => '', 'dim_fermeture' => '', 'gratuit' => 0, 'infos' => '', 'opendata_id' => ''];
+      'ouvert_24h' => 0, 'heure_ouverture' => '', 'heure_fermeture' => '', 'ferme_dimanche' => 0, 'dim_ouverture' => '', 'dim_fermeture' => '', 'gratuit' => 0, 'tarifs' => '', 'infos' => '', 'opendata_id' => ''];
 if ($id) {
     $req = db()->prepare('SELECT * FROM parkings WHERE id = ?');
     $req->execute([$id]);
@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'dim_ouverture'   => ($_POST['dim_ouverture'] ?? '') ?: null,
         'dim_fermeture'   => ($_POST['dim_fermeture'] ?? '') ?: null,
         'gratuit'         => isset($_POST['gratuit']) ? 1 : 0,
+        'tarifs'          => mb_substr(str_replace("\r", '', trim((string) ($_POST['tarifs'] ?? ''))), 0, 500) ?: null,
         'infos'           => trim((string) ($_POST['infos'] ?? '')) ?: null,
         'opendata_id'     => trim((string) ($_POST['opendata_id'] ?? '')) ?: null,
     ];
@@ -82,6 +83,7 @@ message($erreur);
             <label class="case"><input type="checkbox" name="ouvert_24h" value="1" <?= $p['ouvert_24h'] ? 'checked' : '' ?>><span>Ouvert 24h/24</span></label>
             <label class="case"><input type="checkbox" name="ferme_dimanche" value="1" <?= $p['ferme_dimanche'] ? 'checked' : '' ?>><span>Fermé le dimanche</span></label>
             <label class="case"><input type="checkbox" name="gratuit" value="1" <?= $p['gratuit'] ? 'checked' : '' ?>><span>Gratuit</span></label>
+            <div class="champ"><label for="tarifs">Tarifs : une ligne par tarif « intitulé : prix » (ex : 1re heure : Gratuit). « # Week-end » ouvre une section.</label><textarea id="tarifs" name="tarifs" maxlength="500" rows="6"><?= e($p['tarifs']) ?></textarea></div>
             <div class="champ"><label for="infos">Infos (ex : fermé le dimanche à 15h)</label><textarea id="infos" name="infos" maxlength="500" rows="3"><?= e($p['infos']) ?></textarea></div>
             <div class="champ">
                 <label for="od">Identifiant open data (laisser vide si pas de capteur)</label>

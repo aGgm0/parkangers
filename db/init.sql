@@ -30,6 +30,7 @@ CREATE TABLE parkings (
     dim_ouverture   TIME NULL,                        -- horaires du dimanche si différents (NULL = comme la semaine)
     dim_fermeture   TIME NULL,
     gratuit       BOOLEAN NOT NULL DEFAULT FALSE,
+    tarifs        VARCHAR(500) NULL,                  -- une ligne par tarif, ex : "1re heure : Gratuit" (NULL = inconnus)
     infos         VARCHAR(500) NULL                   -- ex : "fermé le dimanche à 15h"
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

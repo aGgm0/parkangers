@@ -133,7 +133,6 @@ function ouvrirFiche(p, destination) {
     ['Horaires semaine', p.horaires_semaine],
     ['Dimanche', p.horaires_dimanche],
     ['Places PMR', p.places_pmr !== null ? String(p.places_pmr) : null],
-    ['Tarif', p.gratuit ? 'Gratuit' : null],
     ['À savoir', p.infos],
     ['Temps réel', p.places_libres === null ? "Pas de capteur : nombre de places inconnu" : 'Oui, mis à jour toutes les 5 min'],
   ];
@@ -146,6 +145,8 @@ function ouvrirFiche(p, destination) {
     dl.append(dt, dd);
   });
   elements.push(dl);
+  const tarifs = blocTarifs(p);
+  if (tarifs) elements.push(tarifs);
 
   const bouton = document.createElement('button');
   bouton.type = 'button';
@@ -170,6 +171,75 @@ function ouvrirFiche(p, destination) {
   document.getElementById('fiche').showModal();
   // La carte se crée APRÈS l'ouverture : Leaflet a besoin de connaître la taille réelle du bloc
   if (zoneCarte) miniCarte(zoneCarte, p, destination);
+}
+
+
+// --- Bloc « Tarifs » de la fiche : transforme le texte de la base en tableau ---
+// Format en base (une ligne par tarif, modifiable dans l'admin) :
+//   "1re heure : Gratuit"  -> une ligne du tableau (intitulé à gauche, prix à droite)
+//   "# Week-end"           -> un titre de section
+//   "Payant lun-sam 9h-19h" (sans « : ») -> une remarque au-dessus du tableau
+function blocTarifs(p) {
+  if (!p.gratuit && !p.tarifs) return null;          // tarifs inconnus : on n'affiche rien plutôt qu'inventer
+  const bloc = document.createElement('section');
+  bloc.className = 'tarifs';
+  bloc.setAttribute('aria-labelledby', 'tarifs-titre');
+  const titre = document.createElement('h3');
+  titre.id = 'tarifs-titre';
+  titre.className = 'tarifs-titre';
+  titre.textContent = 'Tarifs';
+  bloc.append(titre);
+
+  if (p.gratuit) {
+    bloc.append(badgeGratuit('Parking gratuit'));
+    return bloc;
+  }
+
+  const tableau = document.createElement('table');
+  tableau.className = 'tarifs-tableau';
+  const corps = document.createElement('tbody');
+  p.tarifs.split('\n').forEach((ligne) => {
+    ligne = ligne.trim();
+    if (!ligne) return;
+    if (ligne.startsWith('#')) {                      // titre de section
+      const tr = document.createElement('tr');
+      tr.className = 'tarifs-section';
+      const th = document.createElement('th');
+      th.colSpan = 2;
+      th.scope = 'colgroup';
+      th.textContent = ligne.slice(1).trim();
+      tr.append(th);
+      corps.append(tr);
+      return;
+    }
+    const position = ligne.lastIndexOf(' : ');      // le dernier « : » sépare l'intitulé du prix
+    if (position === -1) {                            // remarque
+      bloc.append(ligneTexte(ligne, 'tarifs-remarque'));
+      return;
+    }
+    const intitule = ligne.slice(0, position);
+    const prix = ligne.slice(position + 3);
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = intitule;
+    const td = document.createElement('td');
+    if (prix.toLowerCase() === 'gratuit') td.append(badgeGratuit('Gratuit'));
+    else td.textContent = prix;
+    tr.append(th, td);
+    corps.append(tr);
+  });
+  tableau.append(corps);
+  if (corps.children.length) bloc.append(tableau);
+  bloc.append(ligneTexte('Source : parking-angers.fr. Tarifs indicatifs, à vérifier sur place.', 'texte-petit tarifs-source'));
+  return bloc;
+}
+
+function badgeGratuit(texte) {
+  const span = document.createElement('span');
+  span.className = 'tarif-gratuit';
+  span.textContent = texte;
+  return span;
 }
 
 // --- Mini-carte de la fiche : destination (épingle) + parking (pastille) + pointillé entre les deux ---

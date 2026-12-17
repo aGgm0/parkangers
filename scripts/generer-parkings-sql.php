@@ -5,7 +5,8 @@
 //
 // Sources (à citer dans le dossier) :
 //  1. db/angers-stationnement.csv : jeu officiel "Angers Stationnement" (data.angers.fr, ODbL)
-//     -> les 18 parkings Alter : nom, adresse, coordonnées, capacité, PMR, tarif 1h
+//     -> les 18 parkings Alter : nom, adresse, coordonnées, capacité, PMR
+//  1b. Tarifs : relevés sur parking-angers.fr le 17/12/2026 (ceux du CSV sont périmés)
 //  2. Horaires : relevés sur parking-angers.fr (site de l'exploitant) le 15/12/2026
 //  3. db/osm-export.geojson : OpenStreetMap (ODbL) -> parking Château + parkings sans capteur
 //  4. Parkings OSM SANS nom (silos, souterrains, parkings payants en surface) : nommés d'après
@@ -69,8 +70,35 @@ function sql($v): string
 {
     if ($v === null || $v === '') return 'NULL';
     if (is_int($v) || is_float($v)) return (string) $v;
-    return "'" . str_replace(["\\", "'"], ["\\\\", "''"], $v) . "'";
+    return "'" . str_replace(["\\", "'", "\n"], ["\\\\", "''", "\\n"], $v) . "'";   // \n : retour à la ligne (tarifs)
 }
+
+// Tarifs : relevés à la main sur parking-angers.fr (site de l'exploitant) le 17/12/2026.
+// Les colonnes tarif_1h…tarif_24h du CSV open data sont périmées ou fausses (ex : Molière 2 h = 1,60 € au lieu
+// de 2,00 €, 24 h = 0,60 € au lieu de 15,40 €) : on ne les utilise plus.
+// Mitterrand Maine : page non relevée, donc pas de tarif affiché plutôt qu'un tarif inventé.
+// Format : une ligne par tarif « intitulé : prix », une ligne « # Titre » ouvre une section,
+// une ligne sans « : » est une remarque. La fiche (commun.js) en fait un tableau.
+const TARIFS = [
+    'Parking du Ralliement'            => "Moins de 16 min : 1,00 €\n1re heure : Gratuit\n1 h à 10 h : 2,80 €/h\nForfait nuit : 3 €\n24 h : 28,20 €",
+    'Parking Molière'                  => "1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit (19h-9h) : 3 €\n24 h : 15,40 €",
+    'Parking du Mail'                  => "1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit : 3 €\n24 h : 15,40 €",
+    'Parking Fleur d\'Eau Les Halles'  => "1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit : 3 €\n24 h : 15,40 €",
+    'Parking Haras Public'             => "1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit : 3 €\n24 h : 15,40 €",
+    'Parking Bressigny'                => "1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit : 3 €\n24 h : 15,40 €",
+    'Parking Château'                  => "1re heure : Gratuit\n1 h à 10 h : 2,50 €/h\nForfait nuit : 3 €\n24 h : 25,50 €",
+    'Parking Leclerc'                  => "Payant du lundi au samedi, 9h-12h et 13h-19h\n1re heure : Gratuit\n1 h à 9 h : 2,00 €/h\n24 h : 16,00 €",
+    'Parking Saint-Serge Mitterrand'   => "Payant du lundi au samedi, 9h-12h et 13h-19h\n1re heure : Gratuit\n1 h à 9 h : 2,00 €/h\n24 h : 16,00 €",
+    'Parking Saint-Serge Patinoire'    => "30 premières minutes : Gratuit\n30 min à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nForfait nuit : 3 €\n24 h : 17,40 €",
+    'Parking St Laud'                  => "30 premières minutes : Gratuit\n30 min à 3 h : 2,50 €/h\n3 h à 8 h : 1,20 €/h\n8 h à 12 h : 0,80 €/h\nForfait nuit (19h-7h) : 3 €\n24 h : 19,70 €",
+    'Parking St Laud II'               => "30 premières minutes : Gratuit\n30 min à 3 h : 2,50 €/h\n3 h à 8 h : 1,20 €/h\n8 h à 12 h : 0,80 €/h\nForfait nuit (19h-7h) : 3 €\n24 h : 19,70 €",
+    'Parking Le Quai'                  => "1re heure : Gratuit\n1 h à 10 h : 1,60 €/h\nForfait nuit : 3 €\n24 h : 17,40 €",
+    'Parking Marengo'                  => "# Du lundi au vendredi\n30 premières minutes : Gratuit\n30 min à 4 h : 2,50 €/h\n4 h à 12 h : 1,60 €/h\n24 h : 25,80 €\n# Week-end\n1re heure : Gratuit\n1 h à 3 h : 2,00 €/h\n3 h à 12 h : 1,20 €/h\n24 h : 17,80 €\n# Tous les jours\nForfait nuit : 3 €",
+    'Parking Saint-Serge Cinéma'       => "0 à 3 h : 2,00 €/h\n3 h à 10 h : 1,20 €/h\nTarif cinéma : 2 € les 3 h\nForfait nuit : 3 €\n24 h : 17,40 €",
+    'Parking Larrey'                   => "Payant du lundi au samedi, 9h-12h et 13h-19h\n1re heure : Gratuit\n1 h à 9 h : 1,60 €/h\n24 h : 12,80 €",
+    'Parking Confluences'              => "Payant du lundi au samedi, 9h-12h et 13h-19h\n1re heure : Gratuit\n1 h à 9 h : 1,60 €/h\n24 h : 12,80 €",
+    'Parking Maternité'                => "Payant du lundi au samedi, 9h-12h et 13h-19h\n1re heure : Gratuit\n1 h à 9 h : 1,60 €/h\n24 h : 12,80 €",
+];
 
 function ligne(array $p): string
 {
@@ -87,7 +115,6 @@ while (($valeurs = fgetcsv($csv, 0, ';', '"', '')) !== false) {
     $r = array_combine($entetes, $valeurs);
     $nom = $r['nom'];
     [$h24, $ouv, $ferm, $fermeDim, $dOuv, $dFerm, $info] = HORAIRES[$nom] ?? [0, null, null, 0, null, null, null];
-    $tarif = (float) $r['tarif_1h'] > 0 ? '1h : ' . number_format((float) $r['tarif_1h'], 2, ',', '') . ' €.' : null;
 
     $lignes[] = ligne([
         TEMPS_REEL[$nom] ?? null, $nom, mb_convert_case($r['adresse'], MB_CASE_TITLE),
@@ -95,8 +122,10 @@ while (($valeurs = fgetcsv($csv, 0, ';', '"', '')) !== false) {
         $r['nb_places'] !== '' ? (int) $r['nb_places'] : null,
         $r['nb_pmr'] !== '' ? (int) $r['nb_pmr'] : null,
         $h24, $ouv, $ferm, $fermeDim, $dOuv, $dFerm,
-        $r['gratuit'] === 'VRAI' ? 1 : 0,
-        trim(($info ?? '') . ' ' . ($tarif ?? '')) ?: null,
+        // Le CSV marque Le Quai comme gratuit : faux, il est payant (parking-angers.fr, 17/12/2026)
+        ($r['gratuit'] === 'VRAI' && $nom !== 'Parking Le Quai') ? 1 : 0,
+        TARIFS[$nom] ?? null,
+        $info,
     ]);
 }
 
@@ -113,14 +142,14 @@ foreach ($osm['features'] as $f) {
 
     if ($nom === 'Parking Château') {   // horaires relevés sur parking-angers.fr
         $lignes[] = ligne(['Chateau', $nom, 'Rue de Quatrebarbes', round($lat, 6), round($lon, 6), 300, 6,
-                           0, '06:00', '23:00', 0, null, null, 0, null]);
+                           0, '06:00', '23:00', 0, null, null, 0, TARIFS[$nom], null]);
         continue;
     }
     $lignes[] = ligne([
         null, $nom, null, round($lat, 6), round($lon, 6),
         isset($p['capacity']) && ctype_digit($p['capacity']) ? (int) $p['capacity'] : null,
         isset($p['capacity:disabled']) && ctype_digit($p['capacity:disabled']) ? (int) $p['capacity:disabled'] : null,
-        $h24, null, null, 0, null, null, ($p['fee'] ?? '') === 'no' ? 1 : 0, null,
+        $h24, null, null, 0, null, null, ($p['fee'] ?? '') === 'no' ? 1 : 0, null, null,
     ]);
 }
 
@@ -175,7 +204,7 @@ foreach ($osm['features'] as $f) {
     $lignes[] = ligne([
         null, $nom, $adr['adresse'] ?? null, round($lat, 6), round($lon, 6), $capacite,
         isset($p['capacity:disabled']) && ctype_digit($p['capacity:disabled']) ? (int) $p['capacity:disabled'] : null,
-        0, null, null, 0, null, null, 0, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.',
+        0, null, null, 0, null, null, 0, null, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.',
     ]);
     $ajoutsOsm++;
 }
@@ -187,7 +216,7 @@ $sortie = "-- Généré par scripts/generer-parkings-sql.php. Ne pas modifier à
         . "-- On vide la table avant de la remplir : le fichier peut être rechargé sans créer de doublons\n"
         . "DELETE FROM parkings;\n"
         . "INSERT INTO parkings (opendata_id, nom, adresse, latitude, longitude, capacite, places_pmr, ouvert_24h, "
-        . "heure_ouverture, heure_fermeture, ferme_dimanche, dim_ouverture, dim_fermeture, gratuit, infos) VALUES\n"
+        . "heure_ouverture, heure_fermeture, ferme_dimanche, dim_ouverture, dim_fermeture, gratuit, tarifs, infos) VALUES\n"
         . implode(",\n", $lignes) . ";\n";
 
 file_put_contents(__DIR__ . '/../db/02-parkings.sql', $sortie);

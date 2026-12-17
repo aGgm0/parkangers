@@ -90,6 +90,7 @@ foreach ($parkings as $p) {
         'capacite'        => $p['capacite'] !== null ? (int) $p['capacite'] : null,
         'fermeture_exceptionnelle' => $p['fermeture_motif'],
         'gratuit'         => (bool) $p['gratuit'],
+        'tarifs'          => $p['tarifs'],
         'infos'           => $p['infos'],
         'favori'          => in_array((int) $p['id'], $mesFavoris, true),
         'horaires_semaine'=> $p['ouvert_24h'] ? '24h/24' : plage($p['heure_ouverture'], $p['heure_fermeture']),
