@@ -132,9 +132,10 @@ function ouvrirFiche(p, destination) {
     ["Aujourd'hui", texteHoraire(p)],
     ['Horaires semaine', p.horaires_semaine],
     ['Dimanche', p.horaires_dimanche],
+    ['À savoir', p.infos],                // seulement ce que les horaires et tarifs ne disent pas (ex : marché)
     ['Places PMR', p.places_pmr !== null ? String(p.places_pmr) : null],
-    ['À savoir', p.infos],
-    ['Temps réel', p.places_libres === null ? "Pas de capteur : nombre de places inconnu" : 'Oui, mis à jour toutes les 5 min'],
+    ['Temps réel', p.places_libres === null ? "Pas de capteur : nombre de places inconnu"
+                 : (p.maj_places ? `Mis à jour à ${heure(p.maj_places)}` : 'Oui')],
   ];
   infos.forEach(([intitule, valeur]) => {
     if (!valeur) return;

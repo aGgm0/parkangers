@@ -36,26 +36,27 @@ const TEMPS_REEL = [
 
 // --- Horaires (parking-angers.fr) : [24h, ouverture, fermeture, fermé dimanche, dim ouverture, dim fermeture, info] ---
 // Les "enclos" (parkings à barrière en surface) sont accessibles 24h/24, seul le paiement a des horaires.
+// Dernière valeur = info « À savoir » : seulement ce que les horaires et les tarifs ne disent pas déjà
 const HORAIRES = [
-    'Parking du Ralliement'          => [0, '06:00', '00:30', 0, '08:00', '00:30', 'Dimanche et fériés : 8h → 0h30.'],
-    'Parking Saint-Serge Patinoire'  => [0, '07:00', '01:00', 0, '09:00', '00:00', 'Dimanche et fériés : 9h → minuit.'],
-    "Parking Fleur d'Eau Les Halles" => [0, '06:00', '00:30', 0, '08:00', '00:30', 'Dimanche et fériés : 8h → 0h30.'],
-    'Parking Molière'                => [0, '06:00', '00:00', 1, null, null, 'Fermé le dimanche et les jours fériés.'],
-    'Parking Leclerc'                => [1, null, null, 0, null, null, 'Stationnement interdit le samedi jusqu\'à 17h (marché). Payant lun-sam 9h-12h et 13h-19h.'],
+    'Parking du Ralliement'          => [0, '06:00', '00:30', 0, '08:00', '00:30', null],
+    'Parking Saint-Serge Patinoire'  => [0, '07:00', '01:00', 0, '09:00', '00:00', null],
+    "Parking Fleur d'Eau Les Halles" => [0, '06:00', '00:30', 0, '08:00', '00:30', null],
+    'Parking Molière'                => [0, '06:00', '00:00', 1, null, null, null],
+    'Parking Leclerc'                => [1, null, null, 0, null, null, 'Stationnement interdit le samedi jusqu\'à 17h (marché).'],
     'Parking St Laud II'             => [0, '04:50', '00:15', 0, null, null, null],
     'Parking St Laud'                => [0, '04:50', '00:15', 0, null, null, null],
-    'Parking Saint-Serge Mitterrand' => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h.'],
-    'Parking Saint-Serge Mitterrand Maine' => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h.'],
+    'Parking Saint-Serge Mitterrand' => [1, null, null, 0, null, null, null],
+    'Parking Saint-Serge Mitterrand Maine' => [1, null, null, 0, null, null, null],
     'Parking Le Quai'                => [0, '06:45', '00:00', 0, null, null, null],
     'Parking Haras Public'           => [1, null, null, 0, null, null, null],
     'Parking Marengo'                => [1, null, null, 0, null, null, 'Payant 7h-19h.'],
-    'Parking du Mail'                => [0, '06:00', '00:30', 0, '08:00', '20:00', 'Dimanche et fériés : 8h → 20h.'],
-    'Parking Saint-Serge Cinéma'     => [0, '06:00', '01:00', 0, '09:00', '01:00', 'Dimanche et fériés : 9h → 1h.'],
-    'Parking Larrey'                 => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
-    'Parking Confluences'            => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
-    'Parking Maternité'              => [1, null, null, 0, null, null, 'Payant lun-sam 9h-12h et 13h-19h, 1re heure gratuite.'],
+    'Parking du Mail'                => [0, '06:00', '00:30', 0, '08:00', '20:00', null],
+    'Parking Saint-Serge Cinéma'     => [0, '06:00', '01:00', 0, '09:00', '01:00', null],
+    'Parking Larrey'                 => [1, null, null, 0, null, null, null],
+    'Parking Confluences'            => [1, null, null, 0, null, null, null],
+    'Parking Maternité'              => [1, null, null, 0, null, null, null],
     // Deux sources officielles se contredisent : on prend la plus prudente (fermeture 15h le dimanche)
-    'Parking Bressigny'              => [0, '06:00', '00:30', 0, '06:00', '15:00', 'Le dimanche, ferme à 15h.'],
+    'Parking Bressigny'              => [0, '06:00', '00:30', 0, '06:00', '15:00', null],
 ];
 
 // --- Parkings OSM déjà présents dans le CSV officiel (on ne les ajoute pas en double) ---
@@ -204,7 +205,7 @@ foreach ($osm['features'] as $f) {
     $lignes[] = ligne([
         null, $nom, $adr['adresse'] ?? null, round($lat, 6), round($lon, 6), $capacite,
         isset($p['capacity:disabled']) && ctype_digit($p['capacity:disabled']) ? (int) $p['capacity:disabled'] : null,
-        0, null, null, 0, null, null, 0, null, 'Source : OpenStreetMap. Horaires et tarifs non renseignés.',
+        0, null, null, 0, null, null, 0, null, null,
     ]);
     $ajoutsOsm++;
 }

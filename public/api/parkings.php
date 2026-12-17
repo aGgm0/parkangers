@@ -99,6 +99,8 @@ foreach ($parkings as $p) {
         'places_pmr'      => $p['places_pmr'] !== null ? (int) $p['places_pmr'] : null,
         // null = pas de capteur => le front affichera "info non disponible", jamais un faux chiffre
         'places_libres'   => $p['opendata_id'] !== null ? ($dispo['parkings'][$p['opendata_id']] ?? null) : null,
+        // heure de la dernière mise à jour des places ("10:42"), seulement pour les parkings avec capteur
+        'maj_places'      => $p['opendata_id'] !== null && $dispo['maj'] ? date('H:i', $dispo['maj']) : null,
     ];
 }
 
