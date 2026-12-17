@@ -21,6 +21,7 @@ function asset(string $chemin): string
 // manifeste (nom, icône, plein écran), couleur de la barre du navigateur, icône iPhone.
 function metaApp(): void
 { ?>
+    <meta name="description" content="Trouvez une place de parking libre près de votre destination à Angers : places en temps réel, horaires, tarifs et itinéraire.">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#FBFAF8">
     <link rel="apple-touch-icon" href="/assets/img/icone-180.png">

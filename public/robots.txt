@@ -1,0 +1,4 @@
+# Robots d'indexation : tout le site public est indexable, sauf l'admin et l'API
+User-agent: *
+Disallow: /admin/
+Disallow: /api/

@@ -328,10 +328,14 @@ html:has(dialog[open]) { overflow: hidden; }
 .feuille { overscroll-behavior: contain; touch-action: pan-y; }
 .feuille.revient { transition: transform .2s ease-out; }
 
-/* --- Accueil : carte réelle en fond, très épurée aux couleurs de ParkAngers --- */
+/* --- Accueil : image du centre d'Angers en fond, très épurée aux couleurs de ParkAngers --- */
 .fond-carte { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--fond); }
-/* Décoloration : gris, légère teinte sauge, contraste baissé -> la carte devient un simple décor */
-.fond-carte .leaflet-tile-pane { filter: grayscale(1) sepia(.35) hue-rotate(45deg) saturate(.7) contrast(.8) brightness(1.1); opacity: .7; }
+/* L'image est déjà en gris (fichier plus léger) ; ici : légère teinte sauge, contraste baissé -> simple décor */
+.fond-carte::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("../img/fond-angers.webp") center / cover no-repeat;
+  filter: sepia(.35) hue-rotate(45deg) saturate(.7) contrast(.8) brightness(1.1); opacity: .7;
+}
 /* Voile Bright Snow en haut et en bas (logo et boutons bien lisibles) */
 .fond-voile {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -342,16 +346,14 @@ html:has(dialog[open]) { overflow: hidden; }
 .credit-carte { margin: 0; font-size: 12px; line-height: 18px; text-align: center; color: var(--texte-2); }
 .accueil-bas { padding-bottom: 18px; }
 
-/* Votre position : point bleu ParkAngers avec un halo qui "respire" */
-.point-vous {
-  display: block; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--bleu); border: 3px solid var(--blanc); box-shadow: 0 0 0 0 rgba(10, 18, 42, .35);
-  animation: respire 2.4s ease-out infinite;
-}
-@keyframes respire { 0% { box-shadow: 0 0 0 0 rgba(10, 18, 42, .35); } 100% { box-shadow: 0 0 0 18px rgba(10, 18, 42, 0); } }
-
 /* Mini-carte en haut de la fiche (destination + parking) */
 .mini-carte { flex-shrink: 0; height: 210px; border-radius: 12px; overflow: hidden; border: 1px solid var(--bordure); background: #E5E7EB; }
 
 /* Appui long sur la carte : pas de sélection de texte ni de menu "Copier" d'iOS */
 .page-carte, .page-carte *, .carte-leaflet img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* --- Impression (éco : pas d'encre pour la carte, les fonds et les boutons) --- */
+@media print {
+  .fond-carte, .fond-voile, .mini-carte, .leaflet-container, button, .bouton-rond, .bouton-icone { display: none !important; }
+  body { background: #fff; color: #000; }
+}

@@ -5,13 +5,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php metaApp(); ?>
-    <meta name="description" content="Trouvez une place de parking libre près de votre destination à Angers.">
     <title>ParkAngers : trouver une place à Angers</title>
-    <link rel="stylesheet" href="<?= asset('/assets/vendor/leaflet/leaflet.css') ?>">
     <link rel="stylesheet" href="<?= asset('/assets/css/style.css') ?>">
 </head>
 <body class="page-accueil">
-    <!-- Fond : vraie carte autour de vous, décolorée aux couleurs de ParkAngers. Décorative : cachée aux lecteurs d'écran -->
+    <!-- Fond : image fixe du centre d'Angers (Plan IGN), décolorée en CSS. Décorative : cachée aux lecteurs d'écran.
+         Éco : 1 image WebP d'environ 160 Ko au lieu de 48 tuiles de carte (2,3 Mo) et de Leaflet. -->
     <div id="fond-carte" class="fond-carte" aria-hidden="true"></div>
     <div class="fond-voile" aria-hidden="true"></div>
     <header class="entete">
@@ -63,8 +62,6 @@
         <p class="credit-carte">Fond de carte : Plan IGN © IGN / Géoplateforme</p>
     </footer>
 
-    <script src="<?= asset('/assets/vendor/leaflet/leaflet.js') ?>"></script>
     <script src="<?= asset('/assets/js/accueil.js') ?>"></script>
-    <script src="<?= asset('/assets/js/fond-accueil.js') ?>"></script>
 </body>
 </html>
