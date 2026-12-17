@@ -4,13 +4,33 @@
 require_once __DIR__ . '/db.php';
 
 // --- Session ---
-// Cookie de session : HttpOnly (illisible en JS), SameSite=Lax, Secure si on est en HTTPS
+// HTTPS ? Soit directement, soit derrière un proxy/tunnel (Cloudflare) qui l'indique dans X-Forwarded-Proto.
+// En http (VM de démo, 192.168.64.x) on reste à false, sinon le navigateur n'enverrait plus le cookie.
+function enHttps(): bool
+{
+    return config('APP_HTTPS') === '1'
+        || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
+        || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+}
+
+// Cookie de session : HttpOnly (illisible en JS), SameSite=Lax, Secure (envoyé seulement en HTTPS) quand on est en HTTPS
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
-    'secure'   => config('APP_HTTPS') === '1',
+    'secure'   => enHttps(),
 ]);
-session_start();
+
+// Pas de session (donc pas de cookie) pour un simple visiteur : on la démarre seulement
+// s'il en a déjà une (déjà connecté) ou quand on en a besoin (formulaire, connexion).
+function demarrerSession(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+}
+if (isset($_COOKIE[session_name()])) {
+    demarrerSession();
+}
 
 // Échappe le texte avant de l'afficher dans le HTML (anti-XSS). À utiliser PARTOUT : < ?= e($x) ? >
 function e(?string $texte): string
@@ -23,6 +43,7 @@ function e(?string $texte): string
 // donc il ne peut pas faire envoyer un formulaire à notre place (ex : "supprimer mon compte").
 function jetonCsrf(): string
 {
+    demarrerSession();
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
@@ -81,6 +102,7 @@ function exigerAdmin(): array
 
 function connecter(int $userId): void
 {
+    demarrerSession();
     session_regenerate_id(true);    // nouvel identifiant de session : empêche la "fixation de session"
     $_SESSION['user_id'] = $userId;
     db()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$userId]);

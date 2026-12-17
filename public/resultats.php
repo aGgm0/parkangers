@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="<?= asset('/assets/vendor/leaflet/leaflet.css') ?>">
     <link rel="stylesheet" href="<?= asset('/assets/css/style.css') ?>">
     <!-- Jeton CSRF lu par le JS pour les favoris -->
-    <meta name="csrf" content="<?= e(jetonCsrf()) ?>">
+    <?php if (utilisateur()): ?><meta name="csrf" content="<?= e(jetonCsrf()) ?>"><?php endif; /* jeton seulement si connecté (favoris) : pas de session pour un visiteur */ ?>
 </head>
 <body data-connecte="<?= utilisateur() ? '1' : '0' ?>">
     <header class="entete-resultats">
