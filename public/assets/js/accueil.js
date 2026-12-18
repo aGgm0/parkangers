@@ -69,7 +69,7 @@ function fermerSuggestions() {
 
 // --- Clavier : flèches dans les suggestions ---
 // Tab marche déjà (ce sont de vrais <button>). Les flèches, c'est ce qu'attend un utilisateur
-// clavier ou lecteur d'écran sur un champ "combobox". Échap ferme la liste et revient au champ.
+// clavier ou lecteur d'écran sur un champ "combobox". Entrée prend la 1re suggestion, Échap ferme la liste.
 function boutonsSuggestions() {
   return [...listeSuggestions.querySelectorAll('button')];
 }
@@ -78,6 +78,10 @@ champ.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' && !listeSuggestions.hidden) {
     e.preventDefault();               // sinon la page défile
     boutonsSuggestions()[0]?.focus();
+  } else if (e.key === 'Enter' && !listeSuggestions.hidden) {
+    // Entrée dans le champ = on prend la 1re suggestion (comme sur un moteur de recherche)
+    e.preventDefault();
+    boutonsSuggestions()[0]?.click();
   } else if (e.key === 'Escape') {
     fermerSuggestions();
   }
