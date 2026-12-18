@@ -4,6 +4,10 @@
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/gabarit.php';
 
+// Session démarrée AVANT tout affichage : le formulaire a besoin du jeton CSRF, et le cookie de session
+// ne peut plus être envoyé une fois que le HTML a commencé (en-têtes HTTP déjà partis).
+demarrerSession();
+
 if (utilisateur()) {
     header('Location: /compte.php');
     exit;
