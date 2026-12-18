@@ -67,6 +67,37 @@ function fermerSuggestions() {
   champ.setAttribute('aria-expanded', 'false');
 }
 
+// --- Clavier : flèches dans les suggestions ---
+// Tab marche déjà (ce sont de vrais <button>). Les flèches, c'est ce qu'attend un utilisateur
+// clavier ou lecteur d'écran sur un champ "combobox". Échap ferme la liste et revient au champ.
+function boutonsSuggestions() {
+  return [...listeSuggestions.querySelectorAll('button')];
+}
+
+champ.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' && !listeSuggestions.hidden) {
+    e.preventDefault();               // sinon la page défile
+    boutonsSuggestions()[0]?.focus();
+  } else if (e.key === 'Escape') {
+    fermerSuggestions();
+  }
+});
+
+listeSuggestions.addEventListener('keydown', (e) => {
+  const boutons = boutonsSuggestions();
+  const i = boutons.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    boutons[Math.min(i + 1, boutons.length - 1)].focus();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (i <= 0) champ.focus(); else boutons[i - 1].focus();
+  } else if (e.key === 'Escape') {
+    fermerSuggestions();
+    champ.focus();
+  }
+});
+
 // --- Autour de moi ---
 document.getElementById('autour').addEventListener('click', () => {
   if (!navigator.geolocation) {
